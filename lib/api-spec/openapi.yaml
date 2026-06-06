@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HostelHub API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication & user management
+  - name: hostels
+    description: Hostel discovery & management
+  - name: rooms
+    description: Room management
+  - name: beds
+    description: Bed management
+  - name: leads
+    description: Lead management
+  - name: students
+    description: Student management
+  - name: payments
+    description: Rent & payment management
+  - name: complaints
+    description: Complaint management
+  - name: analytics
+    description: Analytics & reporting
+  - name: admin
+    description: Admin panel
+  - name: notifications
+    description: Notification services
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +46,1294 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ──────────────────────────────────────────────────────────────────
+
+  /auth/register/student:
+    post:
+      operationId: registerStudent
+      tags: [auth]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentRegistrationInput"
+      responses:
+        "201":
+          description: Student registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/register/owner:
+    post:
+      operationId: registerOwner
+      tags: [auth]
+      summary: Register a new hostel owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnerRegistrationInput"
+      responses:
+        "201":
+          description: Owner registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Verify OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpInput"
+      responses:
+        "200":
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Request password reset OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordInput"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [auth]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── HOSTELS ───────────────────────────────────────────────────────────────
+
+  /hostels:
+    get:
+      operationId: listHostels
+      tags: [hostels]
+      summary: Search and list hostels
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: gender
+          in: query
+          schema:
+            type: string
+            enum: [boys, girls, coed]
+        - name: minPrice
+          in: query
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          schema:
+            type: integer
+        - name: hasFood
+          in: query
+          schema:
+            type: boolean
+        - name: hasAC
+          in: query
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of hostels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostelListResponse"
+    post:
+      operationId: createHostel
+      tags: [hostels]
+      summary: Create a new hostel listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HostelInput"
+      responses:
+        "201":
+          description: Hostel created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hostel"
+
+  /hostels/{hostelId}:
+    get:
+      operationId: getHostel
+      tags: [hostels]
+      summary: Get hostel details
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hostel details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hostel"
+    patch:
+      operationId: updateHostel
+      tags: [hostels]
+      summary: Update hostel
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HostelUpdate"
+      responses:
+        "200":
+          description: Updated hostel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hostel"
+    delete:
+      operationId: deleteHostel
+      tags: [hostels]
+      summary: Delete hostel
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /hostels/{hostelId}/rooms:
+    get:
+      operationId: listHostelRooms
+      tags: [rooms]
+      summary: List rooms for a hostel
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Room"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a room in a hostel
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomInput"
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /hostels/{hostelId}/occupancy:
+    get:
+      operationId: getHostelOccupancy
+      tags: [hostels]
+      summary: Get real-time occupancy for a hostel
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Occupancy summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OccupancySummary"
+
+  # ─── ROOMS ─────────────────────────────────────────────────────────────────
+
+  /rooms/{roomId}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get room details
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    patch:
+      operationId: updateRoom
+      tags: [rooms]
+      summary: Update room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomUpdate"
+      responses:
+        "200":
+          description: Updated room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    delete:
+      operationId: deleteRoom
+      tags: [rooms]
+      summary: Delete room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /rooms/{roomId}/beds:
+    get:
+      operationId: listRoomBeds
+      tags: [beds]
+      summary: List beds in a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Beds list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bed"
+    post:
+      operationId: createBed
+      tags: [beds]
+      summary: Create a bed in a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BedInput"
+      responses:
+        "201":
+          description: Bed created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bed"
+
+  /beds/{bedId}:
+    patch:
+      operationId: updateBed
+      tags: [beds]
+      summary: Update bed
+      parameters:
+        - name: bedId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BedUpdate"
+      responses:
+        "200":
+          description: Updated bed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bed"
+
+  /beds/{bedId}/assign:
+    post:
+      operationId: assignBed
+      tags: [beds]
+      summary: Assign a bed to a student
+      parameters:
+        - name: bedId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BedAssignInput"
+      responses:
+        "200":
+          description: Bed assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bed"
+
+  /beds/{bedId}/vacate:
+    post:
+      operationId: vacateBed
+      tags: [beds]
+      summary: Vacate a bed
+      parameters:
+        - name: bedId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bed vacated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bed"
+
+  # ─── LEADS ─────────────────────────────────────────────────────────────────
+
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List leads (owner sees their hostel leads, student sees own)
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [new, contacted, visit_scheduled, converted, rejected]
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Leads list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadListResponse"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead (book visit or reserve bed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{leadId}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get lead details
+      parameters:
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update lead status
+      parameters:
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadUpdate"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  # ─── STUDENTS ──────────────────────────────────────────────────────────────
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List students (owner's residents)
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [enquiry, confirmed, active, checked_out]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Students list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentListResponse"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a student profile (owner creates for a resident)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{studentId}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student details
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student profile
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{studentId}/assign-room:
+    post:
+      operationId: assignStudentRoom
+      tags: [students]
+      summary: Assign a room and bed to a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomAssignInput"
+      responses:
+        "200":
+          description: Room assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  # ─── PAYMENTS ──────────────────────────────────────────────────────────────
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payment records
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, paid, overdue]
+        - name: month
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payments list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentListResponse"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Generate a rent record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Payment record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{paymentId}:
+    get:
+      operationId: getPayment
+      tags: [payments]
+      summary: Get payment details
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{paymentId}/record:
+    post:
+      operationId: recordPayment
+      tags: [payments]
+      summary: Record a payment (mark as paid)
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRecordInput"
+      responses:
+        "200":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  # ─── COMPLAINTS ────────────────────────────────────────────────────────────
+
+  /complaints:
+    get:
+      operationId: listComplaints
+      tags: [complaints]
+      summary: List complaints
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, in_progress, resolved, closed]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Complaints list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplaintListResponse"
+    post:
+      operationId: createComplaint
+      tags: [complaints]
+      summary: Raise a complaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplaintInput"
+      responses:
+        "201":
+          description: Complaint raised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{complaintId}:
+    get:
+      operationId: getComplaint
+      tags: [complaints]
+      summary: Get complaint details
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Complaint details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+    patch:
+      operationId: updateComplaint
+      tags: [complaints]
+      summary: Update complaint
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplaintUpdate"
+      responses:
+        "200":
+          description: Updated complaint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{complaintId}/assign:
+    post:
+      operationId: assignComplaint
+      tags: [complaints]
+      summary: Assign complaint to staff
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplaintAssignInput"
+      responses:
+        "200":
+          description: Complaint assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{complaintId}/resolve:
+    post:
+      operationId: resolveComplaint
+      tags: [complaints]
+      summary: Mark complaint as resolved
+      parameters:
+        - name: complaintId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Complaint resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  # ─── ANALYTICS ─────────────────────────────────────────────────────────────
+
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get owner dashboard KPIs
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/occupancy:
+    get:
+      operationId: getOccupancyStats
+      tags: [analytics]
+      summary: Occupancy trends
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: days
+          in: query
+          schema:
+            type: integer
+            enum: [30, 60, 90]
+      responses:
+        "200":
+          description: Occupancy stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OccupancyStats"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueStats
+      tags: [analytics]
+      summary: Revenue reports
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Revenue stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevenueStats"
+
+  /analytics/leads:
+    get:
+      operationId: getLeadStats
+      tags: [analytics]
+      summary: Lead conversion stats
+      parameters:
+        - name: hostelId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadStats"
+
+  # ─── ADMIN ─────────────────────────────────────────────────────────────────
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Platform-wide statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/hostels:
+    get:
+      operationId: listAdminHostels
+      tags: [admin]
+      summary: List all hostels for admin review
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hostels for admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostelListResponse"
+
+  /admin/hostels/{hostelId}/approve:
+    post:
+      operationId: approveHostel
+      tags: [admin]
+      summary: Approve a hostel registration
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hostel approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hostel"
+
+  /admin/hostels/{hostelId}/reject:
+    post:
+      operationId: rejectHostel
+      tags: [admin]
+      summary: Reject a hostel registration
+      parameters:
+        - name: hostelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectInput"
+      responses:
+        "200":
+          description: Hostel rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hostel"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [student, owner]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: isBlocked
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /admin/users/{userId}/block:
+    post:
+      operationId: blockUser
+      tags: [admin]
+      summary: Block a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/users/{userId}/unblock:
+    post:
+      operationId: unblockUser
+      tags: [admin]
+      summary: Unblock a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User unblocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── NOTIFICATIONS ─────────────────────────────────────────────────────────
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications
+      parameters:
+        - name: isRead
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListResponse"
+
+  /notifications/{notificationId}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/mark-all-read:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +1344,1194 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # ─── AUTH SCHEMAS ───────────────────────────────────────────────────────
+
+    StudentRegistrationInput:
+      type: object
+      required: [name, email, mobile, collegeName, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        collegeName:
+          type: string
+        password:
+          type: string
+
+    OwnerRegistrationInput:
+      type: object
+      required: [name, email, mobile, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        hostelName:
+          type: string
+        password:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, owner, admin]
+
+    OtpInput:
+      type: object
+      required: [email, otp]
+      properties:
+        email:
+          type: string
+        otp:
+          type: string
+
+    ForgotPasswordInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    ResetPasswordInput:
+      type: object
+      required: [email, otp, password]
+      properties:
+        email:
+          type: string
+        otp:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        role:
+          type: string
+          enum: [student, owner, admin]
+        isBlocked:
+          type: boolean
+        isVerified:
+          type: boolean
+        collegeName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - mobile
+        - role
+        - isBlocked
+        - isVerified
+        - createdAt
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        mobile:
+          type: string
+        collegeName:
+          type: string
+
+    UserListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+
+    # ─── HOSTEL SCHEMAS ─────────────────────────────────────────────────────
+
+    Hostel:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ownerId:
+          type: integer
+        ownerName:
+          type: ["string", "null"]
+        address:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        gender:
+          type: string
+          enum: [boys, girls, coed]
+        amenities:
+          type: array
+          items:
+            type: string
+        photos:
+          type: array
+          items:
+            type: string
+        minPrice:
+          type: integer
+        maxPrice:
+          type: integer
+        hasFood:
+          type: boolean
+        hasAC:
+          type: boolean
+        hasWifi:
+          type: boolean
+        hasParking:
+          type: boolean
+        hasLaundry:
+          type: boolean
+        hasGym:
+          type: boolean
+        hasCctv:
+          type: boolean
+        rules:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        isVerified:
+          type: boolean
+        totalBeds:
+          type: integer
+        availableBeds:
+          type: integer
+        occupiedBeds:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - ownerId
+        - address
+        - city
+        - gender
+        - amenities
+        - photos
+        - minPrice
+        - maxPrice
+        - hasFood
+        - hasAC
+        - hasWifi
+        - hasParking
+        - hasLaundry
+        - hasGym
+        - hasCctv
+        - status
+        - isVerified
+        - totalBeds
+        - availableBeds
+        - occupiedBeds
+        - createdAt
+
+    HostelInput:
+      type: object
+      required: [name, address, city, gender, minPrice, maxPrice]
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        gender:
+          type: string
+          enum: [boys, girls, coed]
+        amenities:
+          type: array
+          items:
+            type: string
+        photos:
+          type: array
+          items:
+            type: string
+        minPrice:
+          type: integer
+        maxPrice:
+          type: integer
+        hasFood:
+          type: boolean
+        hasAC:
+          type: boolean
+        hasWifi:
+          type: boolean
+        hasParking:
+          type: boolean
+        hasLaundry:
+          type: boolean
+        hasGym:
+          type: boolean
+        hasCctv:
+          type: boolean
+        rules:
+          type: string
+        description:
+          type: string
+
+    HostelUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        gender:
+          type: string
+          enum: [boys, girls, coed]
+        amenities:
+          type: array
+          items:
+            type: string
+        photos:
+          type: array
+          items:
+            type: string
+        minPrice:
+          type: integer
+        maxPrice:
+          type: integer
+        hasFood:
+          type: boolean
+        hasAC:
+          type: boolean
+        hasWifi:
+          type: boolean
+        hasParking:
+          type: boolean
+        hasLaundry:
+          type: boolean
+        hasGym:
+          type: boolean
+        hasCctv:
+          type: boolean
+        rules:
+          type: string
+        description:
+          type: string
+
+    HostelListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hostel"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+
+    OccupancySummary:
+      type: object
+      properties:
+        hostelId:
+          type: integer
+        totalBeds:
+          type: integer
+        occupiedBeds:
+          type: integer
+        availableBeds:
+          type: integer
+        reservedBeds:
+          type: integer
+        occupancyRate:
+          type: number
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomOccupancy"
+      required:
+        - hostelId
+        - totalBeds
+        - occupiedBeds
+        - availableBeds
+        - reservedBeds
+        - occupancyRate
+        - rooms
+
+    RoomOccupancy:
+      type: object
+      properties:
+        roomId:
+          type: integer
+        roomNumber:
+          type: string
+        totalBeds:
+          type: integer
+        occupiedBeds:
+          type: integer
+        availableBeds:
+          type: integer
+      required:
+        - roomId
+        - roomNumber
+        - totalBeds
+        - occupiedBeds
+        - availableBeds
+
+    RejectInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+        - reason
+
+    # ─── ROOM SCHEMAS ───────────────────────────────────────────────────────
+
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+        hostelId:
+          type: integer
+        roomNumber:
+          type: string
+        floor:
+          type: integer
+        type:
+          type: string
+          enum: [single, double, triple, dormitory]
+        capacity:
+          type: integer
+        isActive:
+          type: boolean
+        availableBeds:
+          type: integer
+        occupiedBeds:
+          type: integer
+        beds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bed"
+      required:
+        - id
+        - hostelId
+        - roomNumber
+        - floor
+        - type
+        - capacity
+        - isActive
+        - availableBeds
+        - occupiedBeds
+        - beds
+
+    RoomInput:
+      type: object
+      required: [roomNumber, floor, type, capacity]
+      properties:
+        roomNumber:
+          type: string
+        floor:
+          type: integer
+        type:
+          type: string
+          enum: [single, double, triple, dormitory]
+        capacity:
+          type: integer
+
+    RoomUpdate:
+      type: object
+      properties:
+        roomNumber:
+          type: string
+        floor:
+          type: integer
+        type:
+          type: string
+          enum: [single, double, triple, dormitory]
+        capacity:
+          type: integer
+        isActive:
+          type: boolean
+
+    RoomAssignInput:
+      type: object
+      required: [roomId, bedId]
+      properties:
+        roomId:
+          type: integer
+        bedId:
+          type: integer
+
+    # ─── BED SCHEMAS ────────────────────────────────────────────────────────
+
+    Bed:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        bedNumber:
+          type: string
+        status:
+          type: string
+          enum: [available, occupied, reserved]
+        assignedStudentId:
+          type: ["integer", "null"]
+        assignedStudentName:
+          type: ["string", "null"]
+      required:
+        - id
+        - roomId
+        - bedNumber
+        - status
+
+    BedInput:
+      type: object
+      required: [bedNumber]
+      properties:
+        bedNumber:
+          type: string
+
+    BedUpdate:
+      type: object
+      properties:
+        bedNumber:
+          type: string
+        status:
+          type: string
+          enum: [available, occupied, reserved]
+
+    BedAssignInput:
+      type: object
+      required: [studentId]
+      properties:
+        studentId:
+          type: integer
+
+    # ─── LEAD SCHEMAS ───────────────────────────────────────────────────────
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        studentMobile:
+          type: ["string", "null"]
+        hostelId:
+          type: integer
+        hostelName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [visit, reservation]
+        source:
+          type: string
+          enum: [search, referral, direct]
+        status:
+          type: string
+          enum: [new, contacted, visit_scheduled, converted, rejected]
+        preferredDate:
+          type: ["string", "null"]
+        preferredTimeSlot:
+          type: ["string", "null"]
+        roomType:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - studentId
+        - hostelId
+        - type
+        - source
+        - status
+        - createdAt
+        - updatedAt
+
+    LeadInput:
+      type: object
+      required: [hostelId, type]
+      properties:
+        hostelId:
+          type: integer
+        type:
+          type: string
+          enum: [visit, reservation]
+        source:
+          type: string
+          enum: [search, referral, direct]
+        preferredDate:
+          type: string
+        preferredTimeSlot:
+          type: string
+        roomType:
+          type: string
+        notes:
+          type: string
+
+    LeadUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, contacted, visit_scheduled, converted, rejected]
+        notes:
+          type: string
+        preferredDate:
+          type: string
+        preferredTimeSlot:
+          type: string
+
+    LeadListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+
+    # ─── STUDENT SCHEMAS ────────────────────────────────────────────────────
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        hostelId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        collegeName:
+          type: ["string", "null"]
+        emergencyContact:
+          type: ["string", "null"]
+        emergencyName:
+          type: ["string", "null"]
+        documentUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [enquiry, confirmed, active, checked_out]
+        roomId:
+          type: ["integer", "null"]
+        bedId:
+          type: ["integer", "null"]
+        roomNumber:
+          type: ["string", "null"]
+        bedNumber:
+          type: ["string", "null"]
+        moveInDate:
+          type: ["string", "null"]
+        moveOutDate:
+          type: ["string", "null"]
+        monthlyRent:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - hostelId
+        - name
+        - email
+        - mobile
+        - status
+        - createdAt
+
+    StudentInput:
+      type: object
+      required: [hostelId, name, email, mobile]
+      properties:
+        hostelId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        mobile:
+          type: string
+        collegeName:
+          type: string
+        emergencyContact:
+          type: string
+        emergencyName:
+          type: string
+        monthlyRent:
+          type: integer
+        moveInDate:
+          type: string
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        mobile:
+          type: string
+        collegeName:
+          type: string
+        emergencyContact:
+          type: string
+        emergencyName:
+          type: string
+        status:
+          type: string
+          enum: [enquiry, confirmed, active, checked_out]
+        monthlyRent:
+          type: integer
+        moveOutDate:
+          type: string
+
+    StudentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+
+    # ─── PAYMENT SCHEMAS ────────────────────────────────────────────────────
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        hostelId:
+          type: integer
+        amount:
+          type: integer
+        dueDate:
+          type: string
+        paidDate:
+          type: ["string", "null"]
+        method:
+          type: ["string", "null"]
+          enum: [cash, upi, bank_transfer, card, null]
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        month:
+          type: string
+        receiptUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - studentId
+        - hostelId
+        - amount
+        - dueDate
+        - status
+        - month
+        - createdAt
+
+    PaymentInput:
+      type: object
+      required: [studentId, hostelId, amount, dueDate, month]
+      properties:
+        studentId:
+          type: integer
+        hostelId:
+          type: integer
+        amount:
+          type: integer
+        dueDate:
+          type: string
+        month:
+          type: string
+
+    PaymentRecordInput:
+      type: object
+      required: [method, paidDate]
+      properties:
+        method:
+          type: string
+          enum: [cash, upi, bank_transfer, card]
+        paidDate:
+          type: string
+        amount:
+          type: integer
+
+    PaymentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+        totalCollected:
+          type: integer
+        totalPending:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+        - totalCollected
+        - totalPending
+
+    # ─── COMPLAINT SCHEMAS ──────────────────────────────────────────────────
+
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        hostelId:
+          type: integer
+        category:
+          type: string
+          enum: [maintenance, hygiene, facilities, food, security, other]
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assignedTo:
+          type: ["string", "null"]
+        resolvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - studentId
+        - hostelId
+        - category
+        - description
+        - status
+        - createdAt
+        - updatedAt
+
+    ComplaintInput:
+      type: object
+      required: [hostelId, category, description]
+      properties:
+        hostelId:
+          type: integer
+        category:
+          type: string
+          enum: [maintenance, hygiene, facilities, food, security, other]
+        description:
+          type: string
+
+    ComplaintUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assignedTo:
+          type: string
+
+    ComplaintAssignInput:
+      type: object
+      required: [assignedTo]
+      properties:
+        assignedTo:
+          type: string
+
+    ComplaintListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Complaint"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - totalPages
+
+    # ─── ANALYTICS SCHEMAS ──────────────────────────────────────────────────
+
+    DashboardStats:
+      type: object
+      properties:
+        totalLeads:
+          type: integer
+        newLeadsToday:
+          type: integer
+        totalResidents:
+          type: integer
+        newCheckIns:
+          type: integer
+        checkOuts:
+          type: integer
+        openComplaints:
+          type: integer
+        resolvedComplaints:
+          type: integer
+        rentCollected:
+          type: integer
+        rentPending:
+          type: integer
+        occupancyRate:
+          type: number
+        totalBeds:
+          type: integer
+        availableBeds:
+          type: integer
+        recentLeads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        recentComplaints:
+          type: array
+          items:
+            $ref: "#/components/schemas/Complaint"
+      required:
+        - totalLeads
+        - newLeadsToday
+        - totalResidents
+        - newCheckIns
+        - checkOuts
+        - openComplaints
+        - resolvedComplaints
+        - rentCollected
+        - rentPending
+        - occupancyRate
+        - totalBeds
+        - availableBeds
+        - recentLeads
+        - recentComplaints
+
+    OccupancyStats:
+      type: object
+      properties:
+        currentRate:
+          type: number
+        trend:
+          type: array
+          items:
+            $ref: "#/components/schemas/OccupancyDataPoint"
+      required:
+        - currentRate
+        - trend
+
+    OccupancyDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        rate:
+          type: number
+        occupied:
+          type: integer
+        total:
+          type: integer
+      required:
+        - date
+        - rate
+        - occupied
+        - total
+
+    RevenueStats:
+      type: object
+      properties:
+        totalAnnual:
+          type: integer
+        monthlyBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyRevenue"
+        byRoomType:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevenueByType"
+      required:
+        - totalAnnual
+        - monthlyBreakdown
+        - byRoomType
+
+    MonthlyRevenue:
+      type: object
+      properties:
+        month:
+          type: string
+        collected:
+          type: integer
+        pending:
+          type: integer
+      required:
+        - month
+        - collected
+        - pending
+
+    RevenueByType:
+      type: object
+      properties:
+        roomType:
+          type: string
+        amount:
+          type: integer
+      required:
+        - roomType
+        - amount
+
+    LeadStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        converted:
+          type: integer
+        conversionRate:
+          type: number
+        byStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeadStatusCount"
+        bySource:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeadSourceCount"
+      required:
+        - total
+        - converted
+        - conversionRate
+        - byStatus
+        - bySource
+
+    LeadStatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count
+
+    LeadSourceCount:
+      type: object
+      properties:
+        source:
+          type: string
+        count:
+          type: integer
+      required:
+        - source
+        - count
+
+    AdminStats:
+      type: object
+      properties:
+        totalHostels:
+          type: integer
+        pendingApprovals:
+          type: integer
+        approvedHostels:
+          type: integer
+        totalStudents:
+          type: integer
+        totalOwners:
+          type: integer
+        blockedUsers:
+          type: integer
+        totalRevenue:
+          type: integer
+        newUsersThisMonth:
+          type: integer
+        cities:
+          type: array
+          items:
+            type: string
+      required:
+        - totalHostels
+        - pendingApprovals
+        - approvedHostels
+        - totalStudents
+        - totalOwners
+        - blockedUsers
+        - totalRevenue
+        - newUsersThisMonth
+        - cities
+
+    # ─── NOTIFICATION SCHEMAS ───────────────────────────────────────────────
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userType:
+          type: string
+          enum: [student, owner, admin]
+        type:
+          type: string
+          enum: [lead, payment, complaint, announcement, system]
+        message:
+          type: string
+        isRead:
+          type: boolean
+        channel:
+          type: string
+          enum: [push, email, whatsapp, in_app]
+        createdAt:
+          type: string
+      required:
+        - id
+        - userId
+        - userType
+        - type
+        - message
+        - isRead
+        - channel
+        - createdAt
+
+    NotificationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        total:
+          type: integer
+        unreadCount:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - data
+        - total
+        - unreadCount
+        - page
+        - totalPages
