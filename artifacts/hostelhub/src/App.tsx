@@ -15,6 +15,7 @@ import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 
 // Student pages
+import StudentDashboard from "@/pages/student/StudentDashboard";
 import MyBookings from "@/pages/student/MyBookings";
 import MyComplaints from "@/pages/student/MyComplaints";
 import MyPayments from "@/pages/student/MyPayments";
@@ -64,6 +65,9 @@ function Router() {
       <Route path="/register" component={Register} />
 
       {/* Student */}
+      <Route path="/student">
+        {() => <ProtectedRoute component={StudentDashboard} roles={["student"]} />}
+      </Route>
       <Route path="/my-bookings">
         {() => <ProtectedRoute component={MyBookings} roles={["student"]} />}
       </Route>

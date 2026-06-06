@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/AuthContext";
 type UserRole = "student" | "owner" | "admin";
 
 const ROLE_REDIRECT: Record<UserRole, string> = {
-  student: "/",
+  student: "/student",
   owner: "/dashboard",
   admin: "/admin",
 };
