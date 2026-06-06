@@ -18,7 +18,7 @@ export default function Leads() {
 
   const handleStatusChange = (id: number, status: string) => {
     updateLead.mutate(
-      { id, data: { status: status as any } },
+      { leadId: id, data: { status: status as any } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListLeadsQueryKey() });
